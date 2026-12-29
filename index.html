@@ -298,7 +298,14 @@ header .banner img.gf-logo{width:2rem;height:2rem;margin:0 5px;vertical-align:mi
 /* 来源标签：恢复原版彩色底 */
 /* 背景垫色跟随宣纸底 */
 body:not(.home)::after{background:rgba(247,243,232,.7)}
+.group.open{background-color:#F2E8C9}
+html.dark-mode .group.open{background-color:rgba(0,0,0,0.2)}
 html.dark-mode body:not(.home)::after{background:rgba(38,35,29,.7)}
+/* 点击公式行的高亮：米黄底深字（暗色模式用暖深底浅字） */
+.algs .row:focus:not(.summary){background-color:#F2E8C9;color:#3A3630}
+html.dark-mode .algs .row:focus:not(.summary){background-color:#4A443A;color:#E8E2D0}
+/* 折叠态公式右上角的计数徽章：给文字留出空间，避免遮挡 */
+.group .summary{padding-right:2.5rem}
 </style>
 </head>
 <body>
@@ -19332,6 +19339,93 @@ window.ZBLS_DATA = {
   }
 })();
 
+</script>
+<style id="gf-bgmode">
+/* ===== 背景模式：国风（默认）/ 纯净 ===== */
+html.pure-bg{background-color:#EEF2EA}
+html.dark-mode.pure-bg{background-color:#1B2A4A}
+html.pure-bg body::before{background-image:none!important}
+html.pure-bg body:not(.home)::after{background:transparent!important}
+/* 页头「背景」按钮与模式菜单 */
+header .settings .toggle-bg-mode{font-family:inherit;font-size:.95rem;cursor:pointer}
+#zb-bg-menu{position:fixed;z-index:80;background:var(--bg);color:var(--color);border:1px solid var(--button-bg);border-radius:8px;box-shadow:var(--shadow-elevation-high);padding:4px;min-width:150px}
+#zb-bg-menu button{display:block;width:100%;text-align:left;padding:7px 10px;border-radius:6px;background:none;border:none;color:var(--color);font-size:13px;line-height:1.4;cursor:pointer;font-family:inherit}
+#zb-bg-menu button:hover{background:var(--button-bg);color:var(--button-color)}
+#zb-bg-menu button.zb-bg-active{font-weight:bold}
+#zb-bg-menu button.zb-bg-active::after{content:" ✓"}
+</style>
+<script>
+/* ================= 背景模式切换（国风 / 纯净） ================= */
+(function () {
+  "use strict";
+  var menu = document.createElement("div");
+  menu.id = "zb-bg-menu";
+  menu.hidden = true;
+  menu.innerHTML = '<button type="button" data-bgmode="guofeng">国风（水墨）</button>' +
+    '<button type="button" data-bgmode="pure">纯净（纯色）</button>';
+  document.body.appendChild(menu);
+
+  function apply(mode) {
+    if (mode !== "pure" && mode !== "guofeng") mode = "guofeng";
+    document.documentElement.classList.toggle("pure-bg", mode === "pure");
+    try { localStorage.zbBgMode = mode; } catch (e) {}
+    Array.prototype.forEach.call(menu.querySelectorAll("button"), function (b) {
+      b.classList.toggle("zb-bg-active", b.getAttribute("data-bgmode") === mode);
+    });
+  }
+
+  var current = "guofeng";
+  try { current = localStorage.zbBgMode || "guofeng"; } catch (e) {}
+  apply(current);
+
+  function setOpen(open) {
+    if (open) {
+      var b = document.querySelector(".toggle-bg-mode");
+      if (b) {
+        var r = b.getBoundingClientRect();
+        var top = r.bottom + 6;
+        if (top + menu.offsetHeight > window.innerHeight - 8) top = window.innerHeight - 8 - menu.offsetHeight;
+        if (top < 8) top = 8;
+        menu.style.top = top + "px";
+        var right = window.innerWidth - r.right;
+        if (right < 8) right = 8;
+        menu.style.right = right + "px";
+        menu.style.left = "auto";
+      }
+    }
+    menu.hidden = !open;
+  }
+
+  var settings = document.querySelector("header .settings");
+  if (settings) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "toggle-bg-mode";
+    btn.title = "背景模式";
+    btn.setAttribute("aria-label", "背景模式");
+    btn.textContent = "背景";
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      setOpen(menu.hidden);
+    });
+    settings.appendChild(btn);
+  }
+
+  menu.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-bgmode]");
+    if (!b) return;
+    apply(b.getAttribute("data-bgmode"));
+    setOpen(false);
+  });
+  document.addEventListener("click", function (e) {
+    if (menu.hidden) return;
+    if (menu.contains(e.target)) return;
+    if (e.target.closest && e.target.closest(".toggle-bg-mode")) return;
+    setOpen(false);
+  });
+
+  window.__zbBg = { apply: apply, current: function () { return document.documentElement.classList.contains("pure-bg") ? "pure" : "guofeng"; } };
+})();
 </script>
 </body>
 </html>
